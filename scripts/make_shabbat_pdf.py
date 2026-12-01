@@ -19,6 +19,7 @@ import html
 import http.cookiejar
 import json
 import os
+import shutil
 import ssl
 import subprocess
 import sys
@@ -299,17 +300,36 @@ def render_html(d: dict) -> str:
 </div></body></html>"""
 
 
+def find_browser() -> str | None:
+    """Edge on Windows; on Linux (cloud runs) Chrome/Chromium, incl. Playwright's."""
+    env = os.environ.get("BROWSER_PATH")
+    if env and os.path.exists(env):
+        return env
+    for p in EDGE_PATHS:
+        if os.path.exists(p):
+            return p
+    for name in ("microsoft-edge", "google-chrome", "google-chrome-stable",
+                 "chromium", "chromium-browser"):
+        p = shutil.which(name)
+        if p:
+            return p
+    pw = sorted(Path.home().glob(".cache/ms-playwright/chromium-*/chrome-linux*/chrome"))
+    return str(pw[-1]) if pw else None
+
+
 def html_to_pdf(html_path: Path, pdf_path: Path) -> Path:
     """Print to a fresh temp file, then move it into place. If pdf_path is locked
     (e.g. still open in a PDF viewer), write shabbat-...-2.pdf etc. instead.
     Returns the path actually written."""
-    edge = next((p for p in EDGE_PATHS if os.path.exists(p)), None)
+    edge = find_browser()
     if not edge:
-        raise RuntimeError("Microsoft Edge not found; needed to print the PDF")
+        raise RuntimeError("no Edge/Chrome/Chromium found; needed to print the PDF "
+                           "(set BROWSER_PATH, or: pip install playwright && playwright install chromium)")
+    extra = ["--no-sandbox"] if os.name != "nt" else []
     with tempfile.TemporaryDirectory() as tmp:
         tmp_pdf = Path(tmp) / "out.pdf"
         subprocess.run([
-            edge, "--headless", "--disable-gpu", "--no-first-run",
+            edge, "--headless", "--disable-gpu", "--no-first-run", *extra,
             f"--user-data-dir={Path(tmp) / 'profile'}", "--no-pdf-header-footer",
             f"--print-to-pdf={tmp_pdf}", html_path.as_uri(),
         ], check=True, timeout=120, capture_output=True)

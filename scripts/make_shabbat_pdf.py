@@ -10,6 +10,8 @@ Usage:
 --last-mincha  last Shabbat mincha as HHMM; overrides MINCHA-TIME.xlsx and
          the default of sunset - 30 min.
 --out-dir  where the PDF is written (default: ~/Documents/ShabbatTimes).
+--data-dir  folder with zmanei_shabbat.xlsx and MINCHA-TIME.xlsx
+         (default: ~/Documents/ShabbatTimes).
 """
 import argparse
 import datetime as dt
@@ -356,8 +358,14 @@ def main():
     ap.add_argument("--last-mincha", type=parse_hhmm,
                     help="last Shabbat mincha as HHMM (default: sunset - 30 min)")
     ap.add_argument("--out-dir", default=str(Path.home() / "Documents" / "ShabbatTimes"))
+    ap.add_argument("--data-dir", default=str(DATA_DIR),
+                    help="folder with zmanei_shabbat.xlsx and MINCHA-TIME.xlsx")
     ap.add_argument("--open", action="store_true", help="open the PDF when done")
     a = ap.parse_args()
+
+    global SHABBAT_XLSX, MINCHA_XLSX
+    SHABBAT_XLSX = Path(a.data_dir) / SHABBAT_XLSX.name
+    MINCHA_XLSX = Path(a.data_dir) / MINCHA_XLSX.name
 
     if a.friday:
         friday = a.friday

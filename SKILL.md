@@ -7,7 +7,7 @@ description: Builds a one-page Hebrew PDF of this week's Shabbat times and praye
 
 ## Where it runs
 
-- **Primary: Make scenario "Shabbat Times PDF (Drive)"** (scenario id 8897793, team "My Team", eu1.make.com). Runs every Friday at 08:00, Asia/Jerusalem.
+- **Primary: Make scenario "Shabbat Times PDF (Drive)"** (team "My Team", eu1.make.com). Runs every Friday at 08:00, Asia/Jerusalem.
   1. Reads `zmanei_shabbat` and `MINCHA-TIME` (Google Sheets) from the Drive folder "זמני-שבת".
   2. Fetches the day's zmanim from Hebcal (latitude 31.9258, longitude 35.1353).
   3. Claude Haiku 5.5 (`claude-haiku-5-5`) builds the one-page Hebrew HTML. The prompt is in [make/haiku-prompt.md](make/haiku-prompt.md).

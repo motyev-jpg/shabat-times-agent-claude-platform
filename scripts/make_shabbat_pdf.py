@@ -296,7 +296,7 @@ def render_html(d: dict) -> str:
 <style>
   @page {{ size: A4; margin: 16mm 18mm; }}
   * {{ box-sizing: border-box; }}
-  body {{ margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #1f2430;
+  body {{ margin: 0; font-family: "Segoe UI", "Noto Sans Hebrew", Arial, sans-serif; color: #1f2430;
          -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
   .page {{ border: 2px solid #b08d3c; border-radius: 14px; padding: 12mm 14mm 10mm;
           height: 258mm; overflow: hidden; display: flex; flex-direction: column; }}
@@ -309,10 +309,11 @@ def render_html(d: dict) -> str:
         border-bottom: 1px solid #d9cba5; }}
   table {{ width: 100%; border-collapse: collapse; font-size: 15pt; table-layout: fixed; }}
   td {{ padding: 2.2mm 2mm; border-bottom: 1px dotted #d6d6d6; vertical-align: baseline; }}
-  td.lbl {{ width: 44%; font-weight: 600; white-space: nowrap; }}
-  td.val {{ font-variant-numeric: tabular-nums; white-space: nowrap; }}
+  td.lbl {{ width: 36%; font-weight: 600; white-space: nowrap; }}
+  td.val {{ font-variant-numeric: tabular-nums; white-space: normal; }}
   .note, .sub {{ font-weight: 400; color: #777; font-size: 11.5pt; }}
-  .t {{ direction: ltr; unicode-bidi: isolate; font-weight: 600; }}
+  .t {{ direction: ltr; unicode-bidi: isolate; font-weight: 600; white-space: nowrap; }}
+  .sub {{ white-space: nowrap; }}
   footer {{ margin-top: auto; text-align: center; padding-top: 6mm; }}
   .shalom {{ font-size: 46pt; font-weight: 700; color: #b08d3c; line-height: 1.1; }}
   .src {{ font-size: 9pt; color: #999; margin-top: 2mm; }}

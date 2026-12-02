@@ -23,6 +23,10 @@ pip install -q openpyxl >/dev/null 2>&1 || fail "pip install openpyxl"
 # 2. A headless browser that can print to PDF
 works() { "$1" --headless --no-sandbox --disable-gpu --dump-dom about:blank >/dev/null 2>&1; }
 pick_browser() {
+  # Prefer Playwright's headless shell: in the sandbox the full Chromium hangs when printing.
+  for p in $(ls -d /opt/pw-browsers/chromium_headless_shell-*/*/chrome-headless-shell                    "${PLAYWRIGHT_BROWSERS_PATH:-/nonexistent}"/chromium_headless_shell-*/*/chrome-headless-shell                    "$HOME"/.cache/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell 2>/dev/null); do
+    works "$p" && { echo "$p"; return 0; }
+  done
   for b in google-chrome chromium chromium-browser; do
     p=$(command -v "$b") && works "$p" && { echo "$p"; return 0; }
   done

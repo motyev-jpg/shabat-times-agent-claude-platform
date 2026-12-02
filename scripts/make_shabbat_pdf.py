@@ -24,6 +24,7 @@ import ssl
 import subprocess
 import sys
 import tempfile
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -49,23 +50,55 @@ EDGE_PATHS = [
 
 # ---------- fetching ----------
 
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/130.0 Safari/537.36")
+HEADERS = {"User-Agent": UA, "Accept": "application/json, text/plain, */*",
+           "Referer": f"{SITE}/calendar/timesday"}
+
+
+class UrllibFetcher:
+    def __init__(self):
+        ctx = ssl.create_default_context()
+        # Python 3.13+ rejects some intermediate certs (e.g. TLS-inspecting proxies)
+        # under strict mode; normal chain verification stays on.
+        ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT
+        self.op = urllib.request.build_opener(
+            urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()),
+            urllib.request.HTTPSHandler(context=ctx),
+        )
+        self.op.addheaders = list(HEADERS.items())
+
+    def get(self, url: str) -> bytes:
+        return self.op.open(url, timeout=30).read()
+
+
+class CurlFetcher:
+    """Same requests through the curl binary (used when urllib gets 403,
+    e.g. from cloud hosts where the site treats Python's client differently)."""
+    def __init__(self):
+        self.jar = Path(tempfile.mkdtemp()) / "cookies.txt"
+
+    def get(self, url: str) -> bytes:
+        cmd = ["curl", "-sS", "--fail", "--max-time", "30", "-c", str(self.jar), "-b", str(self.jar)]
+        for k, v in HEADERS.items():
+            cmd += ["-H", f"{k}: {v}"]
+        return subprocess.run(cmd + [url], check=True, capture_output=True).stdout
+
+
 def make_opener():
-    ctx = ssl.create_default_context()
-    # Python 3.13+ rejects some intermediate certs (e.g. TLS-inspecting proxies)
-    # under strict mode; normal chain verification stays on.
-    ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT
-    op = urllib.request.build_opener(
-        urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()),
-        urllib.request.HTTPSHandler(context=ctx),
-    )
-    op.addheaders = [
-        ("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                       "(KHTML, like Gecko) Chrome/130.0 Safari/537.36"),
-        ("Accept", "application/json, text/plain, */*"),
-        ("Referer", f"{SITE}/calendar/timesday"),
-    ]
-    # The API answers 403 without the session cookie set by a normal page view.
-    op.open(f"{SITE}/calendar/timesday", timeout=30).read()
+    """A fetcher holding the site's session cookie. The API answers 403 without
+    the cookie set by a normal page view."""
+    page = f"{SITE}/calendar/timesday"
+    op = UrllibFetcher()
+    try:
+        op.get(page)
+        return op
+    except urllib.error.HTTPError as e:
+        if e.code != 403 or not shutil.which("curl"):
+            raise
+        print("note: urllib got 403 from the site; using curl")
+    op = CurlFetcher()
+    op.get(page)
     return op
 
 
@@ -77,7 +110,7 @@ def day_times(op, day: dt.date) -> dict:
     url = (f"{SITE}/calendar/calaj.aspx?cacheVer=39&v=1&op={o}&pl={PLACE_ID}"
            f"&yr={day.year}&mn={day.month}&dy={day.day}&sv=false&lng={lng}"
            f"&chagTimes=false&x={code}&lang=heb")
-    return json.loads(op.open(url, timeout=30).read().decode("utf-8"))
+    return json.loads(op.get(url).decode("utf-8"))
 
 
 def find(items, *names):

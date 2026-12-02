@@ -19,7 +19,26 @@ All base documents and outputs live in the Drive folder **"shabt-times-claude-pl
 The folder id is not stored in this repo. Find the folder with the Google Drive connector:
 `search_files` with `title = 'shabt-times-claude-platform' and mimeType = 'application/vnd.google-apps.folder'`.
 
-## Steps
+## Weekly run on platform.claude.com (primary)
+
+A Claude Managed Agent runs every Friday at 08:00 (`Asia/Jerusalem`):
+
+| Part | What it is |
+|---|---|
+| Agent | `shabbat-times-weekly`, model `claude-haiku-5-5`, bash/file tools only (web tools off) |
+| Deployment | cron `0 8 * * 5`, timezone `Asia/Jerusalem`, budget cap $0.25 per run |
+| Environment | cloud, limited network: yeshiva.org.il, hebcal.com, Drive download, script.google.com, GitHub, package managers |
+| Vault | `SHABBAT_UPLOAD_KEY`, substituted into the request body only for script.google.com; the sandbox sees a placeholder |
+| Job | `scripts/cloud_run.sh <zmanei id> <mincha id> <upload URL>`: Yom Tov guard (Hebcal, Israel schedule), browser setup, Excel download by link, `make_shabbat_pdf.py`, upload |
+| Upload | Google Apps Script web app ([apps-script/Code.gs](apps-script/Code.gs)) running as the folder owner. It checks the shared key (Script property `SHARED_KEY`) and the file name, and adds `-2`, `-3`, … if the name exists |
+
+Notes:
+- yeshiva.org.il (Cloudflare) answers 403 to Python's HTTP client from cloud hosts; the script then repeats the same requests with `curl`, which is let through.
+- In the sandbox the full Chromium hangs when printing; `cloud_run.sh` uses Playwright's `chrome-headless-shell`.
+- The setup and test scripts (with the file ids, the upload URL and the key file) are kept locally in `~/Documents/ShabbatTimes/` (`platform_setup.py`, `platform_run_now.py`, `platform_layout_test.py`, `platform_ids.json`), not in this public repo.
+- Runs, costs and logs: platform.claude.com, Managed Agents → Deployments / Sessions.
+
+## Manual run with the Drive connector (Claude Code)
 
 1. **Find the folder** (above), then list its files: `search_files` with `parentId = '<folder id>'`.
 2. **Download the inputs**: `download_file_content` for `zmanei_shabbat.xlsx` and `MINCHA-TIME.xlsx`. The connector saves each file to a local path. Copy them, under their own names, into a new empty temporary folder (the data dir).
@@ -71,5 +90,6 @@ Fixed times and offsets are constants at the top of `scripts/make_shabbat_pdf.py
 
 ## Schedule
 
-- Never schedule a run from Friday 15:00 to the end of Saturday, or on holidays.
-- The Drive steps need the Google Drive connector, so the Windows task (`scripts/run_scheduled.ps1`) can only do the local run into `~/Documents/ShabbatTimes`.
+- **platform.claude.com** (primary): Friday 08:00 Asia/Jerusalem. Never schedule from Friday 15:00 to the end of Saturday. A Friday that is Yom Tov is skipped by the script.
+- The earlier Claude Code cloud scheduled task is disabled: its sandbox could not reach yeshiva.org.il.
+- The Windows task (`scripts/run_scheduled.ps1`) only does the local run into `~/Documents/ShabbatTimes`.

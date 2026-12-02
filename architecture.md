@@ -9,7 +9,7 @@ The design, tools and storage are in [spec.md](spec.md).
 |---|---|---|
 | **Schedule** | Deployment, cron `0 8 * * 5`, time zone `Asia/Jerusalem` (Friday 08:00, may start up to a few minutes late) | "Run this week's job." |
 | **Console session** | platform.claude.com → Sessions → New session: agent `shabbat-times-weekly`, environment `shabbat-times-env`, vault `shabbat-times`; then type `run` | whatever the owner types, e.g. `run` |
-| **Manual run from the PC** | `platform_run_now.py` (owner's PC) runs the deployment once | "Run this week's job." |
+| **Manual run from the PC** | [platform/platform_run_now.py](platform/platform_run_now.py) runs the deployment once | "Run this week's job." |
 
 All three start a **session**: a fresh Linux sandbox with the agent (Claude Haiku 5.5) attached.
 The agent's instructions hold the job command, so any "run" request does the same work.
@@ -18,7 +18,7 @@ A run on any weekday makes the sheet for the coming Friday.
 ```mermaid
 flowchart LR
     C([Friday 08:00<br/>Asia/Jerusalem]) --> DEP[Deployment]
-    PC([platform_run_now.py]) --> DEP
+    PC([platform/platform_run_now.py]) --> DEP
     CON([Console:<br/>New session + 'run']) --> S
     DEP -->|creates| S[Session<br/>sandbox + Haiku 5.5<br/>budget $0.25]
     S --> JOB[cloud_run.sh]

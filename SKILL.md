@@ -35,7 +35,7 @@ A Claude Managed Agent runs every Friday at 08:00 (`Asia/Jerusalem`):
 Notes:
 - yeshiva.org.il (Cloudflare) answers 403 to Python's HTTP client from cloud hosts; the script then repeats the same requests with `curl`, which is let through.
 - In the sandbox the full Chromium hangs when printing; `cloud_run.sh` uses Playwright's `chrome-headless-shell`.
-- The setup and test scripts (with the file ids, the upload URL and the key file) are kept locally in `~/Documents/ShabbatTimes/` (`platform_setup.py`, `platform_run_now.py`, `platform_layout_test.py`, `platform_ids.json`), not in this public repo.
+- Run once now: [platform/platform_run_now.py](platform/platform_run_now.py) (reads the deployment id from `platform_ids.json`, kept locally). The setup and test scripts (with the file ids, the upload URL and the key file) stay in `~/Documents/ShabbatTimes/` (`platform_setup.py`, `platform_update_agent.py`, `platform_layout_test.py`, `platform_ids.json`), not in this public repo.
 - Runs, costs and logs: platform.claude.com, Managed Agents → Deployments / Sessions.
 
 ## Manual run with the Drive connector (Claude Code)

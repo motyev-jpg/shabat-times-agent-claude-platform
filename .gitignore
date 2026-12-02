@@ -3,3 +3,5 @@ __pycache__/
 *.pdf
 *.xlsx
 *.log
+platform_ids.json
+*SHARED_KEY*

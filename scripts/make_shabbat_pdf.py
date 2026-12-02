@@ -254,10 +254,10 @@ def collect(friday: dt.date, last_mincha: str | None = None) -> dict:
 
 # ---------- rendering ----------
 
-def row(label, value, note=""):
+def row(label, value, note="", cls="val"):
     note_html = f'<span class="note">{html.escape(note)}</span>' if note else ""
     return (f'<tr><td class="lbl">{html.escape(label)}{note_html}</td>'
-            f'<td class="val">{value}</td></tr>')
+            f'<td class="{cls}">{value}</td></tr>')
 
 
 def times_list(values):
@@ -285,8 +285,8 @@ def render_html(d: dict) -> str:
     ])
     tefila_rows = "".join([
         row("מנחה ערב שבת", d["mincha_erev"]),
-        row("שחרית", shacharit_html),
-        row("מנחה שבת", mincha_html),
+        row("שחרית", shacharit_html, cls="val multi"),
+        row("מנחה שבת", mincha_html, cls="val multi"),
         row("ערבית מוצאי שבת", d["arvit"]),
     ])
 
@@ -309,11 +309,13 @@ def render_html(d: dict) -> str:
         border-bottom: 1px solid #d9cba5; }}
   table {{ width: 100%; border-collapse: collapse; font-size: 15pt; table-layout: fixed; }}
   td {{ padding: 2.2mm 2mm; border-bottom: 1px dotted #d6d6d6; vertical-align: baseline; }}
-  td.lbl {{ width: 36%; font-weight: 600; white-space: nowrap; }}
-  td.val {{ font-variant-numeric: tabular-nums; white-space: normal; }}
+  td.lbl {{ width: 38%; font-weight: 600; white-space: nowrap; }}
+  td.val {{ font-variant-numeric: tabular-nums; white-space: nowrap; }}
+  td.multi {{ font-size: 13pt; }}
   .note, .sub {{ font-weight: 400; color: #777; font-size: 11.5pt; }}
-  .t {{ direction: ltr; unicode-bidi: isolate; font-weight: 600; white-space: nowrap; }}
-  .sub {{ white-space: nowrap; }}
+  .note {{ margin-inline-start: 1.5mm; }}
+  td.multi .sub {{ font-size: 10pt; }}
+  .t {{ direction: ltr; unicode-bidi: isolate; font-weight: 600; }}
   footer {{ margin-top: auto; text-align: center; padding-top: 6mm; }}
   .shalom {{ font-size: 46pt; font-weight: 700; color: #b08d3c; line-height: 1.1; }}
   .src {{ font-size: 9pt; color: #999; margin-top: 2mm; }}
@@ -372,7 +374,7 @@ def html_to_pdf(html_path: Path, pdf_path: Path) -> Path:
         target, n = pdf_path, 1
         while True:
             try:
-                os.replace(tmp_pdf, target)
+                shutil.move(str(tmp_pdf), str(target))
                 return target
             except PermissionError:
                 n += 1
